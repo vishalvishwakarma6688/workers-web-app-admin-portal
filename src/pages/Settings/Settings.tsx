@@ -3,6 +3,62 @@ import { Settings as SettingsIcon, FileText, CheckCircle, Save, AlertTriangle, T
 import { adminApi } from '../../api/admin.api';
 import './Settings.css';
 
+const SETTING_METADATA: Record<string, { label: string; description: string }> = {
+  platform_commission_percentage: {
+    label: 'Platform Commission Fee (%)',
+    description: 'Platform commission fee percentage deducted per completed job order (%)',
+  },
+  PLATFORM_COMMISSION_PERCENT: {
+    label: 'Platform Commission Fee (%)',
+    description: 'Platform commission fee percentage deducted per completed job order (%)',
+  },
+  gst_percentage: {
+    label: 'Goods & Services Tax (GST) Rate (%)',
+    description: 'Goods & Services Tax (GST) rate applied on platform service fees (%)',
+  },
+  warranty_duration_days: {
+    label: 'Workmanship Warranty (Days)',
+    description: 'Standard FixIt workmanship guarantee period (in days)',
+  },
+  emergency_service_multiplier: {
+    label: 'Emergency Service Multiplier',
+    description: 'Dynamic price multiplier applied to urgent / emergency bookings',
+  },
+  minimum_booking_amount_rs: {
+    label: 'Minimum Booking Base Rate (₹)',
+    description: 'Minimum allowed job base rate in Indian Rupees (₹)',
+  },
+  outstation_daily_allowance_rs: {
+    label: 'Outstation Daily Travel Allowance (₹)',
+    description: 'Daily travel allowance provided to technicians for outstation contract jobs (₹)',
+  },
+  free_cancellation_grace_minutes: {
+    label: 'Free Cancellation Grace Window (Minutes)',
+    description: 'Grace window (in minutes) after booking during which cancellation is 100% free',
+  },
+  support_helpline: {
+    label: 'Customer & Technician Support Helpline',
+    description: 'Customer and technician 24x7 priority support hotline',
+  },
+  support_email: {
+    label: 'Official Support & Mediation Email',
+    description: 'Official support and dispute mediation email address',
+  },
+};
+
+const getSettingMeta = (key: string, description?: string) => {
+  const meta = SETTING_METADATA[key];
+  const fallbackLabel = key
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+  return {
+    label: meta?.label || fallbackLabel,
+    description: description || meta?.description || 'System platform configuration parameter',
+  };
+};
+
 export const SettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -90,7 +146,10 @@ export const SettingsPage: React.FC = () => {
             {settings.length === 0 ? (
               <div className="setting-row">
                 <div className="setting-info">
-                  <span className="setting-key">PLATFORM_COMMISSION_PERCENT</span>
+                  <div className="setting-title-row">
+                    <span className="setting-title">Platform Commission Fee (%)</span>
+                    <span className="setting-key-tag">PLATFORM_COMMISSION_PERCENT</span>
+                  </div>
                   <span className="setting-desc">Percentage platform commission cut per completed job order</span>
                 </div>
                 <div className="setting-input-wrapper">
@@ -108,27 +167,33 @@ export const SettingsPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              settings.map((s) => (
-                <div key={s.id} className="setting-row">
-                  <div className="setting-info">
-                    <span className="setting-key">{s.key}</span>
-                    <span className="setting-desc">{s.description || 'System parameter'}</span>
+              settings.map((s) => {
+                const meta = getSettingMeta(s.key, s.description);
+                return (
+                  <div key={s.id} className="setting-row">
+                    <div className="setting-info">
+                      <div className="setting-title-row">
+                        <span className="setting-title">{meta.label}</span>
+                        <span className="setting-key-tag">{s.key}</span>
+                      </div>
+                      <span className="setting-desc">{meta.description}</span>
+                    </div>
+                    <div className="setting-input-wrapper">
+                      <input type="text" defaultValue={s.value} id={`setting-${s.id}`} />
+                      <button
+                        className="btn-save-setting"
+                        onClick={() => {
+                          const input = document.getElementById(`setting-${s.id}`) as HTMLInputElement;
+                          handleUpdateSetting(s.key, input.value);
+                        }}
+                      >
+                        <Save size={14} />
+                        <span>Save</span>
+                      </button>
+                    </div>
                   </div>
-                  <div className="setting-input-wrapper">
-                    <input type="text" defaultValue={s.value} id={`setting-${s.id}`} />
-                    <button
-                      className="btn-save-setting"
-                      onClick={() => {
-                        const input = document.getElementById(`setting-${s.id}`) as HTMLInputElement;
-                        handleUpdateSetting(s.key, input.value);
-                      }}
-                    >
-                      <Save size={14} />
-                      <span>Save</span>
-                    </button>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
