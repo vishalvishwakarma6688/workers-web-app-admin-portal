@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const LOCAL_BACKEND_URL = 'http://10.77.204.26:5000/api/v1';
+const LOCAL_BACKEND_URL = 'http://10.24.35.26:5000/api/v1';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
